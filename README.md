@@ -33,3 +33,19 @@ says the location is closed today for a mechanical repair, with reopening expect
 tomorrow once repairs are complete. If the expected timing changes, edit
 `TEMPORARY_CLOSURE_MESSAGE` in the same file. Regular hours, metadata, and
 structured data remain unchanged. Multiple locations can be flagged independently.
+
+### Inclement weather / early closing
+
+In `assets/js/script.js`, set the affected location's value in
+`INCLEMENT_WEATHER_CLOSURES` to `true`, then push/deploy as usual. All weather
+flags default to `false`. Set them back to `false` when regular hours resume.
+
+The amber notice says the location is closing early today due to inclement
+weather and directs visitors to Google for updated hours, with a Google Maps
+link for that location. Menu statuses, the homepage selector, hours summaries,
+and the location page also show the early closing notice without specific times.
+
+Flags are independent for `sevierville`, `ooltewah` (9025 Jac Cate Rd), and
+`chattanooga` (the planned TN-58 location). If both a maintenance closure and
+weather flag are `true` for the same location, maintenance takes priority
+everywhere for that location. Other locations still show their own notices.

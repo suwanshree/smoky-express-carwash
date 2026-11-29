@@ -6,6 +6,14 @@ const TEMPORARY_LOCATION_CLOSURES = {
   chattanooga: false,
 };
 
+// INCLEMENT WEATHER: change a location to true when it is closing early today.
+// Reset to false when regular hours resume. Maintenance closures take priority.
+const INCLEMENT_WEATHER_CLOSURES = {
+  sevierville: true,
+  ooltewah: true,
+  chattanooga: false,
+};
+
 document.addEventListener("DOMContentLoaded", () => {
   const SITE_LOCATIONS = {
     sevierville: {
@@ -53,42 +61,72 @@ document.addEventListener("DOMContentLoaded", () => {
 
   const TEMPORARY_CLOSURE_MESSAGE =
     "Closed today for a mechanical repair. We expect to reopen tomorrow, once repairs are complete.";
+  const INCLEMENT_WEATHER_MESSAGE =
+    "This wash location is closing early today due to inclement weather. Check Google for updated hours.";
 
-  function isLocationTemporarilyClosed(locationKey) {
-    return TEMPORARY_LOCATION_CLOSURES[locationKey] === true;
+  function getLocationNotice(locationKey) {
+    // Resolve priority once so all notices and location details stay consistent.
+    if (TEMPORARY_LOCATION_CLOSURES[locationKey] === true) {
+      return {
+        type: "maintenance",
+        status: "Closed today · Reopening soon",
+        label: "Closed today",
+        message: TEMPORARY_CLOSURE_MESSAGE,
+      };
+    }
+
+    if (INCLEMENT_WEATHER_CLOSURES[locationKey] === true) {
+      return {
+        type: "weather",
+        status: "Closing early today · Check Google for hours",
+        label: "Inclement Weather",
+        message: INCLEMENT_WEATHER_MESSAGE,
+      };
+    }
+
+    return null;
   }
 
   function initializeTemporaryClosures() {
     const closedLocations = Object.keys(SITE_LOCATIONS).filter(
-      isLocationTemporarilyClosed,
+      (key) => getLocationNotice(key),
     );
 
     if (!closedLocations.length) return;
 
     // Only explicitly marked body content is changed; never touch head or JSON-LD.
     document.querySelectorAll("[data-location-status]").forEach((item) => {
-      if (isLocationTemporarilyClosed(item.dataset.locationStatus)) {
-        item.textContent = "Closed today · Reopening soon";
-        item.classList.add("is-temporarily-closed");
+      const locationNotice = getLocationNotice(item.dataset.locationStatus);
+      if (locationNotice) {
+        item.textContent = locationNotice.status;
+        item.classList.add(
+          locationNotice.type === "maintenance"
+            ? "is-temporarily-closed"
+            : "is-closing-early",
+        );
       }
     });
 
     document.querySelectorAll("[data-location-closure]").forEach((item) => {
-      if (isLocationTemporarilyClosed(item.dataset.locationClosure)) {
+      const locationNotice = getLocationNotice(item.dataset.locationClosure);
+      if (locationNotice) {
         item.textContent =
-          item.dataset.closureCopy || TEMPORARY_CLOSURE_MESSAGE;
+          locationNotice.type === "maintenance"
+            ? item.dataset.closureCopy || locationNotice.message
+            : locationNotice.status;
       }
     });
 
     document.querySelectorAll("[data-location-hours]").forEach((item) => {
       const keys = item.dataset.locationHours.split(" ");
-      if (!keys.some(isLocationTemporarilyClosed)) return;
+      if (!keys.some((key) => getLocationNotice(key))) return;
 
       item.textContent = keys
         .map((key) => {
           const location = getLocationByKey(key);
-          return isLocationTemporarilyClosed(key)
-            ? `${location.name}: closed today · Reopening soon`
+          const locationNotice = getLocationNotice(key);
+          return locationNotice
+            ? `${location.name}: ${locationNotice.status}`
             : `${location.name}: open daily, 8am – 8pm`;
         })
         .join(". ");
@@ -97,15 +135,25 @@ document.addEventListener("DOMContentLoaded", () => {
     const notice = document.createElement("aside");
     notice.className = "temporary-closure-notice";
     notice.setAttribute("role", "status");
-    notice.setAttribute("aria-label", "Temporary location closure");
+    notice.setAttribute("aria-label", "Temporary location notices");
 
     closedLocations.forEach((key) => {
+      const locationNotice = getLocationNotice(key);
       const message = document.createElement("p");
       const label = document.createElement("strong");
-      label.textContent = `${SITE_LOCATIONS[key].name} · Closed today`;
+      label.textContent = `${SITE_LOCATIONS[key].name} · ${locationNotice.label}`;
       const detail = document.createElement("span");
-      detail.textContent = TEMPORARY_CLOSURE_MESSAGE;
+      detail.textContent = locationNotice.message;
       message.append(label, detail);
+
+      if (locationNotice.type === "weather") {
+        const googleLink = document.createElement("a");
+        const query = `Smoky Express Car Wash ${getLocationAddress(SITE_LOCATIONS[key])}`;
+        googleLink.href = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(query)}`;
+        googleLink.textContent = `Check ${SITE_LOCATIONS[key].name} hours on Google`;
+        message.append(googleLink);
+      }
+
       notice.append(message);
     });
 
@@ -339,7 +387,9 @@ document.addEventListener("DOMContentLoaded", () => {
   function setLocationPanel(locationKey) {
     const selectedLocation = getLocationByKey(locationKey);
     const isComingSoon = selectedLocation.status !== "open";
-    const isTemporarilyClosed = isLocationTemporarilyClosed(locationKey);
+    const locationNotice = getLocationNotice(locationKey);
+    const isTemporarilyClosed = locationNotice?.type === "maintenance";
+    const isClosingEarly = locationNotice?.type === "weather";
     const selectedAddress = getLocationAddress(selectedLocation);
 
     document.documentElement.dataset.selectedLocation = locationKey;
@@ -356,6 +406,7 @@ document.addEventListener("DOMContentLoaded", () => {
     document.querySelectorAll("[data-location-dependent]").forEach((panel) => {
       panel.classList.toggle("is-coming-soon", isComingSoon);
       panel.classList.toggle("is-temporarily-closed", isTemporarilyClosed);
+      panel.classList.toggle("is-closing-early", isClosingEarly);
       panel.dataset.activeLocation = locationKey;
     });
 
@@ -363,31 +414,30 @@ document.addEventListener("DOMContentLoaded", () => {
     setTextContent("[data-selected-location-address]", selectedAddress);
     setTextContent(
       "[data-selected-location-status]",
-      isTemporarilyClosed
-        ? "Closed today · Reopening soon"
-        : isComingSoon
-          ? "Coming soon"
-          : "OPEN DAILY - 8 AM TO 8 PM",
+      locationNotice?.status ||
+        (isComingSoon ? "Coming soon" : "OPEN DAILY - 8 AM TO 8 PM"),
     );
     document
       .querySelectorAll("[data-selected-location-status]")
       .forEach((item) => {
         item.classList.toggle("is-temporarily-closed", isTemporarilyClosed);
+        item.classList.toggle("is-closing-early", isClosingEarly);
       });
 
     const locationTitle = isTemporarilyClosed
       ? `${selectedLocation.name} · Back soon`
-      : isComingSoon
-        ? `Coming Soon In ${selectedLocation.name}`
-        : `Visit Us In ${selectedLocation.name}`;
+      : isClosingEarly
+        ? `${selectedLocation.name} · Closing early today`
+        : isComingSoon
+          ? `Coming Soon In ${selectedLocation.name}`
+          : `Visit Us In ${selectedLocation.name}`;
     setTextContent("[data-location-title]", locationTitle);
     setTextContent(
       "[data-location-note]",
-      isTemporarilyClosed
-        ? TEMPORARY_CLOSURE_MESSAGE
-        : isComingSoon
+      locationNotice?.message ||
+        (isComingSoon
           ? "Coming soon."
-          : "Chattanooga is coming soon. Select a location above for the address.",
+          : "Chattanooga is coming soon. Select a location above for the address."),
     );
 
     document

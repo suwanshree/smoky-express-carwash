@@ -5026,12 +5026,20 @@ footer p {
   font-weight: 800;
 }
 
+.temporary-closure-notice a {
+  color: inherit;
+  text-decoration: underline;
+}
+
 .nav-location-menu__meta.is-temporarily-closed,
-.location-switcher__status.is-temporarily-closed {
+.location-switcher__status.is-temporarily-closed,
+.nav-location-menu__meta.is-closing-early,
+.location-switcher__status.is-closing-early {
   color: #805100;
 }
 
-.location-summary__status.is-temporarily-closed {
+.location-summary__status.is-temporarily-closed,
+.location-summary__status.is-closing-early {
   background: #fff0c7;
   color: #624209;
   line-height: 1.4;
