@@ -9,8 +9,8 @@ const TEMPORARY_LOCATION_CLOSURES = {
 // INCLEMENT WEATHER: change a location to true when it is closing early today.
 // Reset to false when regular hours resume. Maintenance closures take priority.
 const INCLEMENT_WEATHER_CLOSURES = {
-  sevierville: false,
-  ooltewah: false,
+  sevierville: true,
+  ooltewah: true,
   chattanooga: false,
 };
 
