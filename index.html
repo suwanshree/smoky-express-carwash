@@ -83,6 +83,29 @@
                             "latitude": 35.85190,
                             "longitude": -83.57038
                         },
+                        "specialOpeningHoursSpecification": [
+                          {
+                            "@type": "OpeningHoursSpecification",
+                            "validFrom": "2026-12-24",
+                            "validThrough": "2026-12-24",
+                            "opens": "08:00",
+                            "closes": "17:00"
+                          },
+                          {
+                            "@type": "OpeningHoursSpecification",
+                            "validFrom": "2026-12-25",
+                            "validThrough": "2026-12-25",
+                            "opens": "00:00",
+                            "closes": "00:00"
+                          },
+                          {
+                            "@type": "OpeningHoursSpecification",
+                            "validFrom": "2026-12-31",
+                            "validThrough": "2026-12-31",
+                            "opens": "08:00",
+                            "closes": "17:00"
+                          }
+                        ],
                         "openingHoursSpecification": [
                             {
                                 "@type": "OpeningHoursSpecification",
@@ -96,7 +119,7 @@
                                     "Sunday"
                                 ],
                                 "opens": "08:00",
-                                "closes": "20:00"
+                                "closes": "19:00"
                             }
                         ],
                         "sameAs": [
@@ -181,11 +204,11 @@
                                 <div class="nav-location-menu__list" role="list">
                                     <a href="/locations/sevierville/" role="listitem">
                                         <span class="nav-location-menu__name">Sevierville</span>
-                                        <span class="nav-location-menu__meta" data-location-status="sevierville">OPEN DAILY - 8 AM TO 8 PM</span>
+                                        <span class="nav-location-menu__meta" data-location-status="sevierville">OPEN DAILY - 8 AM TO 7 PM</span>
                                     </a>
                                     <a href="/locations/ooltewah/" role="listitem">
                                         <span class="nav-location-menu__name">Ooltewah</span>
-                                        <span class="nav-location-menu__meta" data-location-status="ooltewah">OPEN DAILY - 8 AM TO 8 PM</span>
+                                        <span class="nav-location-menu__meta" data-location-status="ooltewah">OPEN DAILY - 8 AM TO 7 PM</span>
                                     </a>
                                     <a href="/locations/chattanooga/" role="listitem">
                                         <span class="nav-location-menu__name">Chattanooga</span>
@@ -202,11 +225,22 @@
                     </ul>
                     <div class="menu-footer">
                         <p>✉️ <a href="mailto:contact@smokyexpresscarwash.com">contact@smokyexpresscarwash.com</a></p>
-                        <p data-location-hours="sevierville ooltewah">🕒 Sevierville &amp; Ooltewah open daily: 8am &#8211; 8pm</p>
+                        <p data-location-hours="sevierville ooltewah">🕒 Sevierville &amp; Ooltewah open daily: 8am &#8211; 7pm</p>
                     </div>
                 </nav>
             </div>
         </header>
+
+  <aside class="holiday-banner" data-holiday-banner aria-label="2026 holiday hours" hidden>
+    <span class="holiday-banner__sparkle" aria-hidden="true">✦</span>
+    <strong>Holiday Hours</strong>
+    <span>Dec 24 &amp; 31: 8 AM–5 PM · Dec 25: Closed</span>
+    <span class="holiday-banner__links">
+      <a href="/locations/sevierville/#holiday-hours">Sevierville</a>
+      <span aria-hidden="true">·</span>
+      <a href="/locations/ooltewah/#holiday-hours">Ooltewah</a>
+    </span>
+  </aside>
         <main>
             <section id="about">
                 <div class="hero-slideshow" aria-hidden="true">
@@ -781,11 +815,11 @@
                         <div class="location-switcher__options">
                             <button class="location-switcher__option is-active" type="button" data-location-option="sevierville" aria-pressed="true">
                                 <span class="location-switcher__name">Sevierville</span>
-                                <span class="location-switcher__status" data-location-status="sevierville">OPEN DAILY - 8 AM TO 8 PM</span>
+                                <span class="location-switcher__status" data-location-status="sevierville">OPEN DAILY - 8 AM TO 7 PM</span>
                             </button>
                             <button class="location-switcher__option" type="button" data-location-option="ooltewah" aria-pressed="false">
                                 <span class="location-switcher__name">Ooltewah</span>
-                                <span class="location-switcher__status" data-location-status="ooltewah">OPEN DAILY - 8 AM TO 8 PM</span>
+                                <span class="location-switcher__status" data-location-status="ooltewah">OPEN DAILY - 8 AM TO 7 PM</span>
                             </button>
                             <button class="location-switcher__option" type="button" data-location-option="chattanooga" aria-pressed="false">
                                 <span class="location-switcher__name">Chattanooga</span>
@@ -795,7 +829,7 @@
                     </div>
                     <div class="location-summary" data-location-dependent="location">
                         <article class="location-summary__card">
-                            <span class="location-summary__status" data-selected-location-status>OPEN DAILY - 8 AM TO 8 PM</span>
+                            <span class="location-summary__status" data-selected-location-status>OPEN DAILY - 8 AM TO 7 PM</span>
                             <h3 data-location-title>Visit Us In Sevierville</h3>
                             <p class="location-summary__address">
                                 <b data-selected-location-address>994 Parkway, Sevierville, TN 37862</b>
@@ -852,7 +886,7 @@
                 <div>
                     <h3>Contact</h3>
                     <p>✉️ <a href="mailto:contact@smokyexpresscarwash.com">contact@smokyexpresscarwash.com</a></p>
-                    <p data-location-hours="sevierville ooltewah">🕒 Sevierville &amp; Ooltewah open daily: 8am &#8211; 8pm</p>
+                    <p data-location-hours="sevierville ooltewah">🕒 Sevierville &amp; Ooltewah open daily: 8am &#8211; 7pm</p>
                 </div>
             </div>
             <div class="container footer-trust" aria-label="Chamber memberships">

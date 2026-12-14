@@ -4993,7 +4993,85 @@ footer p {
   }
 }
 
-/* GRAND OPENING PROMO BANNER */
+/* SEASONAL HOURS */
+
+.holiday-banner {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: 0.3rem 0.9rem;
+  padding: 0.65rem 1rem;
+  background: #153d33;
+  border-bottom: 2px solid #d9b66f;
+  color: #fff2d2;
+  font-family: var(--font-body);
+  font-size: 0.85rem;
+  line-height: 1.5;
+  text-align: center;
+}
+
+.holiday-banner[hidden] {
+  display: none;
+}
+
+.holiday-banner strong {
+  font-weight: 800;
+}
+
+.holiday-banner__sparkle {
+  color: #edcd88;
+}
+
+.holiday-banner__links {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+}
+
+.holiday-banner a {
+  padding-block: 0.2rem;
+  color: #fff2d2;
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 0.18em;
+}
+
+.holiday-banner a:focus-visible {
+  outline: 2px solid #edcd88;
+  outline-offset: 3px;
+}
+
+.holiday-hours {
+  margin-top: 1.1rem;
+  padding: 1rem;
+  border: 1px solid #b7cebf;
+  border-radius: 0.7rem;
+  background: #f2f7f3;
+  scroll-margin-top: calc(var(--header-height) + 1rem);
+}
+
+.holiday-hours dl {
+  display: grid;
+  gap: 0.7rem;
+  margin-top: 0.75rem;
+  color: #153d33;
+  font-size: 0.9rem;
+  line-height: 1.5;
+}
+
+.holiday-hours dl > div {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0.1rem 1rem;
+}
+
+.holiday-hours dd {
+  font-weight: 800;
+}
+
+/* TEMPORARY CLOSURES AND GRAND OPENING PROMO */
 
 .temporary-closure-notice {
   position: relative;

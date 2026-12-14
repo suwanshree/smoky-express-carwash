@@ -20,6 +20,45 @@
   </p>
 </div>
 
+### Winter operating hours (2026–2027)
+
+All open Smoky Express locations operate daily from 8 AM to 7 PM through the
+winter. Keep these hours in effect until the spring 2027 schedule is confirmed;
+there is no automatic switch back to 8 PM.
+
+When changing the schedule, update the hours throughout the HTML pages (including
+navigation, banners, footers, location details, FAQs, metadata, and JSON-LD),
+the status and closure fallback text in `assets/js/script.js`, and `llms.txt`.
+Keep partner businesses' own hours separate and Chattanooga marked as coming
+soon until its opening is confirmed. Deploy through the normal website workflow.
+
+### Holiday hours (December 2026)
+
+Sevierville and Ooltewah are open 8 AM–5 PM on Christmas Eve (December 24)
+and New Year's Eve (December 31), and closed on Christmas Day (December 25).
+The location pages have a `#holiday-hours` section and date-specific JSON-LD;
+the homepage also includes these exceptions in its business structured data.
+
+The small festive banner links to both locations' holiday hours and is visible
+during December 2026. `HOLIDAY_HOURS` in `assets/js/script.js` drives the menus,
+location selector, hours summaries, and today's hours on location pages using
+`America/New_York` time, regardless of the visitor's time zone. It rechecks the
+date every minute and when a tab becomes visible or regains focus. Regular
+winter hours return automatically after each exception; the banner hides on
+January 1, 2027. These dates do not repeat in future years. New Year's Day has
+no exception. Chattanooga keeps its coming-soon status.
+
+Maintenance closures override the holiday schedule; a full Christmas Day closure
+takes priority over a weather early-closing notice. To update a future holiday
+schedule, keep `HOLIDAY_HOURS`, banner dates and copy, location holiday sections,
+FAQs, structured data, and `llms.txt` in sync.
+
+Run the date and schedule checks with:
+
+```sh
+node --test tests/holiday-hours.test.cjs
+```
+
 ### Temporary location closures
 
 In `assets/js/script.js`, set the location's value in

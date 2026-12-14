@@ -14,6 +14,30 @@ const INCLEMENT_WEATHER_CLOSURES = {
   chattanooga: false,
 };
 
+// Date-specific exceptions: do not repeat these hours in future years.
+const HOLIDAY_HOURS = {
+  "2026-12-24": { name: "Christmas Eve", closed: false },
+  "2026-12-25": { name: "Christmas Day", closed: true },
+  "2026-12-31": { name: "New Year's Eve", closed: false },
+};
+const LOCATION_TIME_ZONE = "America/New_York";
+
+function getLocationDateKey(date = new Date()) {
+  const parts = new Intl.DateTimeFormat("en-US", {
+    timeZone: LOCATION_TIME_ZONE,
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+  }).formatToParts(date);
+  const values = Object.fromEntries(parts.map(({ type, value }) => [type, value]));
+  return `${values.year}-${values.month}-${values.day}`;
+}
+
+function getHolidayHours(locationKey, date = new Date()) {
+  if (!["sevierville", "ooltewah"].includes(locationKey)) return null;
+  return HOLIDAY_HOURS[getLocationDateKey(date)] || null;
+}
+
 document.addEventListener("DOMContentLoaded", () => {
   const SITE_LOCATIONS = {
     sevierville: {
@@ -75,6 +99,24 @@ document.addEventListener("DOMContentLoaded", () => {
       };
     }
 
+    const holiday = getHolidayHours(locationKey);
+    const holidayNotice = holiday
+      ? {
+          type: "holiday",
+          closed: holiday.closed,
+          label: holiday.name,
+          status: holiday.closed
+            ? `Closed today · ${holiday.name}`
+            : `TODAY · 8 AM TO 5 PM · ${holiday.name}`,
+          message: holiday.closed
+            ? `Closed today for ${holiday.name}.`
+            : `Open today from 8 AM to 5 PM for ${holiday.name}.`,
+        }
+      : null;
+
+    // A full holiday closure takes priority over an early weather closing.
+    if (holidayNotice?.closed) return holidayNotice;
+
     if (INCLEMENT_WEATHER_CLOSURES[locationKey] === true) {
       return {
         type: "weather",
@@ -84,53 +126,17 @@ document.addEventListener("DOMContentLoaded", () => {
       };
     }
 
-    return null;
+    return holidayNotice;
   }
 
   function initializeTemporaryClosures() {
-    const closedLocations = Object.keys(SITE_LOCATIONS).filter(
-      (key) => getLocationNotice(key),
-    );
+    document.querySelector(".temporary-closure-notice")?.remove();
+    const closedLocations = Object.keys(SITE_LOCATIONS).filter((key) => {
+      const notice = getLocationNotice(key);
+      return notice && notice.type !== "holiday";
+    });
 
     if (!closedLocations.length) return;
-
-    // Only explicitly marked body content is changed; never touch head or JSON-LD.
-    document.querySelectorAll("[data-location-status]").forEach((item) => {
-      const locationNotice = getLocationNotice(item.dataset.locationStatus);
-      if (locationNotice) {
-        item.textContent = locationNotice.status;
-        item.classList.add(
-          locationNotice.type === "maintenance"
-            ? "is-temporarily-closed"
-            : "is-closing-early",
-        );
-      }
-    });
-
-    document.querySelectorAll("[data-location-closure]").forEach((item) => {
-      const locationNotice = getLocationNotice(item.dataset.locationClosure);
-      if (locationNotice) {
-        item.textContent =
-          locationNotice.type === "maintenance"
-            ? item.dataset.closureCopy || locationNotice.message
-            : locationNotice.status;
-      }
-    });
-
-    document.querySelectorAll("[data-location-hours]").forEach((item) => {
-      const keys = item.dataset.locationHours.split(" ");
-      if (!keys.some((key) => getLocationNotice(key))) return;
-
-      item.textContent = keys
-        .map((key) => {
-          const location = getLocationByKey(key);
-          const locationNotice = getLocationNotice(key);
-          return locationNotice
-            ? `${location.name}: ${locationNotice.status}`
-            : `${location.name}: open daily, 8am – 8pm`;
-        })
-        .join(". ");
-    });
 
     const notice = document.createElement("aside");
     notice.className = "temporary-closure-notice";
@@ -157,7 +163,74 @@ document.addEventListener("DOMContentLoaded", () => {
       notice.append(message);
     });
 
-    document.querySelector(".grand-opening-banner, main")?.before(notice);
+    document.querySelector(".holiday-banner, .grand-opening-banner, main")?.before(notice);
+  }
+
+  function getLocationStatus(locationKey) {
+    const location = getLocationByKey(locationKey);
+    return getLocationNotice(locationKey)?.status ||
+      (location.status === "open" ? "TODAY · 8 AM TO 7 PM" : "Coming soon");
+  }
+
+  function initializeLiveHours() {
+    const originalClosureCopy = new Map(
+      Array.from(document.querySelectorAll("[data-location-closure]"), (item) =>
+        [item, item.textContent]),
+    );
+    let lastDateKey;
+
+    function refreshHours() {
+      const dateKey = getLocationDateKey();
+      if (dateKey === lastDateKey) return;
+      lastDateKey = dateKey;
+
+      document.querySelectorAll("[data-holiday-banner]").forEach((banner) => {
+        banner.hidden = dateKey < "2026-12-01" || dateKey > "2026-12-31";
+      });
+
+      document.querySelectorAll("[data-location-status]").forEach((item) => {
+        const key = item.dataset.locationStatus;
+        const notice = getLocationNotice(key);
+        item.textContent = getLocationStatus(key);
+        item.classList.toggle("is-temporarily-closed",
+          notice?.type === "maintenance" || notice?.closed === true);
+        item.classList.toggle("is-closing-early",
+          notice?.type === "weather" || (notice?.type === "holiday" && !notice.closed));
+      });
+
+      document.querySelectorAll("[data-location-hours]").forEach((item) => {
+        const keys = item.dataset.locationHours.split(" ");
+        item.textContent = keys.map((key) => {
+          const notice = getLocationNotice(key);
+          const location = getLocationByKey(key);
+          const hours = notice?.message || (location.status === "open"
+            ? "Today: 8 AM–7 PM"
+            : "Coming soon");
+          // Keep weather / maintenance notices brief in menus and footers.
+          return `${location.name}: ${notice && notice.type !== "holiday" ? notice.status : hours}`;
+        }).join(" · ");
+      });
+
+      originalClosureCopy.forEach((original, item) => {
+        const notice = getLocationNotice(item.dataset.locationClosure);
+        item.textContent = notice
+          ? notice.type === "maintenance"
+            ? item.dataset.closureCopy || notice.message
+            : notice.status
+          : original;
+      });
+
+      initializeTemporaryClosures();
+      if (document.querySelector("[data-location-selector]")) {
+        setLocationPanel(document.documentElement.dataset.selectedLocation || DEFAULT_SITE_LOCATION);
+      }
+    }
+
+    refreshHours();
+    // Recheck after midnight and when a suspended tab is opened again.
+    window.setInterval(refreshHours, 60 * 1000);
+    document.addEventListener("visibilitychange", refreshHours);
+    window.addEventListener("focus", refreshHours);
   }
 
   const ATTRIBUTION_QUERY_KEYS = [
@@ -388,8 +461,9 @@ document.addEventListener("DOMContentLoaded", () => {
     const selectedLocation = getLocationByKey(locationKey);
     const isComingSoon = selectedLocation.status !== "open";
     const locationNotice = getLocationNotice(locationKey);
-    const isTemporarilyClosed = locationNotice?.type === "maintenance";
-    const isClosingEarly = locationNotice?.type === "weather";
+    const isTemporarilyClosed = locationNotice?.type === "maintenance" || locationNotice?.closed === true;
+    const isClosingEarly = locationNotice?.type === "weather" ||
+      (locationNotice?.type === "holiday" && !locationNotice.closed);
     const selectedAddress = getLocationAddress(selectedLocation);
 
     document.documentElement.dataset.selectedLocation = locationKey;
@@ -414,8 +488,7 @@ document.addEventListener("DOMContentLoaded", () => {
     setTextContent("[data-selected-location-address]", selectedAddress);
     setTextContent(
       "[data-selected-location-status]",
-      locationNotice?.status ||
-        (isComingSoon ? "Coming soon" : "OPEN DAILY - 8 AM TO 8 PM"),
+      getLocationStatus(locationKey),
     );
     document
       .querySelectorAll("[data-selected-location-status]")
@@ -424,7 +497,9 @@ document.addEventListener("DOMContentLoaded", () => {
         item.classList.toggle("is-closing-early", isClosingEarly);
       });
 
-    const locationTitle = isTemporarilyClosed
+    const locationTitle = locationNotice?.type === "holiday"
+      ? `${selectedLocation.name} · ${locationNotice.label}`
+      : isTemporarilyClosed
       ? `${selectedLocation.name} · Back soon`
       : isClosingEarly
         ? `${selectedLocation.name} · Closing early today`
@@ -855,8 +930,8 @@ document.addEventListener("DOMContentLoaded", () => {
 
   preserveAttributionAcrossInternalLinks();
   initializeAttributionButtons();
-  initializeTemporaryClosures();
   initializeLocationSelectors();
+  initializeLiveHours();
   initializeLocationCarousels();
   initializeLocationCollapsibleSections();
 
