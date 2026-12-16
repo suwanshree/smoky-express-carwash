@@ -131,7 +131,10 @@ document.addEventListener("DOMContentLoaded", () => {
 
   function initializeTemporaryClosures() {
     document.querySelector(".temporary-closure-notice")?.remove();
+    const pagePath = getComparablePath(window.location.pathname).replace(/\/$/, "") || "/";
     const closedLocations = Object.keys(SITE_LOCATIONS).filter((key) => {
+      // The homepage shows all notices; each location page shows only its own.
+      if (pagePath !== "/" && pagePath !== `/locations/${key}`) return false;
       const notice = getLocationNotice(key);
       return notice && notice.type !== "holiday";
     });

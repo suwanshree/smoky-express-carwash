@@ -66,8 +66,11 @@ In `assets/js/script.js`, set the location's value in
 All locations default to `false`. Set it back to `false` when the location reopens.
 Deploy the updated file through the normal website workflow and reload to see changes.
 
-This shows an amber notice across the site and updates the location's visible
-menu status, homepage selector, hours summaries, and location page. The notice
+This shows an amber notice on the main homepage and the affected location's own
+page. Other location pages and all other pages do not show the banner. The
+homepage includes each affected location; a location page shows only its own
+notice. The location's visible menu status, homepage selector, hours summaries,
+and location page still reflect the closure wherever they appear. The notice
 says the location is closed today for a mechanical repair, with reopening expected
 tomorrow once repairs are complete. If the expected timing changes, edit
 `TEMPORARY_CLOSURE_MESSAGE` in the same file. Regular hours, metadata, and
@@ -81,7 +84,8 @@ flags default to `false`. Set them back to `false` when regular hours resume.
 
 The amber notice says the location is closing early today due to inclement
 weather and directs visitors to Google for updated hours, with a Google Maps
-link for that location. Menu statuses, the homepage selector, hours summaries,
+link for that location. This banner follows the same homepage / affected location
+page scope as maintenance notices. Menu statuses, the homepage selector, hours summaries,
 and the location page also show the early closing notice without specific times.
 
 Flags are independent for `sevierville`, `ooltewah` (9025 Jac Cate Rd), and
