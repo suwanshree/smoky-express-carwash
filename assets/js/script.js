@@ -2,7 +2,7 @@
 // Presentation only: metadata, structured data, and regular business hours stay intact.
 const TEMPORARY_LOCATION_CLOSURES = {
   sevierville: false,
-  ooltewah: false,
+  ooltewah: true,
   chattanooga: false,
 };
 
